@@ -69,6 +69,7 @@ function formatPrice(price) {
   return "₹" + price;
 }
 const HD_PHOTOS = {
+  "Egg Roll": 12737663,
   "Coolers": 27367754,
   "Shakes": 28525200,
   "French Fries": 5836999,
@@ -98,8 +99,17 @@ function photoTag(category) {
   return src ? `<img src="${src}" alt="" loading="lazy" data-photo="${category}">` : "";
 }
 function renderCategories() {
-  categoriesElement.innerHTML = selectedCategory === "All" ? "" :
-    `<button class="category-btn active" type="button" data-category="All">← All categories</button>`;
+  // On the home screen the photo tiles are the categories. Inside one, show them all in a bar.
+  const names = ["All", ...new Set(foods.map(food => food.category))];
+  categoriesElement.innerHTML = selectedCategory === "All" ? "" : names.map(name =>
+    `<button class="category-btn${name === selectedCategory ? " active" : ""}" type="button" data-category="${name}">${name}</button>`
+  ).join("");
+  const active = categoriesElement.querySelector(".active");
+  if (active) categoriesElement.scrollLeft += active.getBoundingClientRect().left - categoriesElement.getBoundingClientRect().left - 60;
+}
+function showMenuTop() {
+  menuElement.style.scrollMarginTop = "70px";
+  menuElement.scrollIntoView();
 }
 function renderCategoryList() {
   menuElement.innerHTML = [...new Set(foods.map(food => food.category))].map(category => {
@@ -297,6 +307,7 @@ categoriesElement.addEventListener("click", function (event) {
   selectedCategory = button.dataset.category;
   renderCategories();
   renderMenu();
+  showMenuTop();
 });
 menuElement.addEventListener("error", event => {
   const image = event.target;
@@ -311,7 +322,7 @@ menuElement.addEventListener("click", function (event) {
     searchInput.value = "";
     renderCategories();
     renderMenu();
-    categoriesElement.scrollIntoView();
+    showMenuTop();
     return;
   }
   const addButton = event.target.closest("[data-add]");
