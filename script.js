@@ -68,23 +68,55 @@ let selectedCategory = "All";
 function formatPrice(price) {
   return "₹" + price;
 }
+const HD_PHOTOS = {
+  "Coolers": 27367754,
+  "Shakes": 28525200,
+  "French Fries": 5836999,
+  "Burgers": 41417462,
+  "Veg Kathi Roll": 29173095,
+  "Paneer Roll": 29173095,
+  "Sandwiches": 30910196,
+  "Pasta": 29160624,
+  "Sides": 9951852,
+  "Singles Pizza": 5640013,
+  "Pizza": 35625385,
+  "Thali": 36478888,
+  "Soups": 27098505,
+  "Momos": 18803174,
+  "Indian Main Course": 11188417,
+  "Breads": 10337726,
+  "Raita": 35552952,
+  "Salad": 18302703,
+  "Tandoori Starters": 8414681,
+  "Platters": 29173105,
+  "Desserts": 7449105
+};
+function photoTag(category) {
+  const backups = typeof CATEGORY_PHOTOS === "undefined" ? {} : CATEGORY_PHOTOS;
+  const id = HD_PHOTOS[category];
+  const src = id ? `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=800` : backups[category];
+  return src ? `<img src="${src}" alt="" loading="lazy" data-photo="${category}">` : "";
+}
 function renderCategories() {
-  const categories = [
-    "All",
-    ...new Set(foods.map(food => food.category))
-  ];
-  categoriesElement.innerHTML = categories.map(category => `
-    <button
-      class="category-btn ${selectedCategory === category ? "active" : ""}"
-      type="button"
-      data-category="${category}"
-    >
-      ${category}
-    </button>
-  `).join("");
+  categoriesElement.innerHTML = selectedCategory === "All" ? "" :
+    `<button class="category-btn active" type="button" data-category="All">← All categories</button>`;
+}
+function renderCategoryList() {
+  menuElement.innerHTML = [...new Set(foods.map(food => food.category))].map(category => {
+    const count = foods.filter(food => food.category === category).length;
+    return `
+      <button class="category-tile" type="button" data-open="${category}">
+        ${photoTag(category)}
+        <span>${category}<small>${count} ${count === 1 ? "item" : "items"}</small></span>
+      </button>`;
+  }).join("");
 }
 function renderMenu() {
   const searchTerm = searchInput.value.toLowerCase().trim();
+  if (selectedCategory === "All" && !searchTerm) {
+    renderCategoryList();
+    return;
+  }
   const filteredFoods = foods.filter(food => {
     const matchesCategory =
       selectedCategory === "All" ||
@@ -102,13 +134,12 @@ function renderMenu() {
     `;
     return;
   }
-  const photos = typeof CATEGORY_PHOTOS === "undefined" ? {} : CATEGORY_PHOTOS;
   menuElement.innerHTML = filteredFoods.map((food, index) => {
     // A photo heading wherever a new category starts
     const previous = filteredFoods[index - 1];
     const heading = previous && previous.category === food.category ? "" : `
       <div class="category-banner">
-        ${photos[food.category] ? `<img src="${photos[food.category]}" alt="">` : ""}
+        ${photoTag(food.category)}
         <h3>${food.category}</h3>
       </div>`;
     const cartItem = cart.find(item => item.id === food.id);
@@ -267,7 +298,22 @@ categoriesElement.addEventListener("click", function (event) {
   renderCategories();
   renderMenu();
 });
+menuElement.addEventListener("error", event => {
+  const image = event.target;
+  const backup = typeof CATEGORY_PHOTOS !== "undefined" && CATEGORY_PHOTOS[image.dataset.photo];
+  if (backup && image.src !== backup) image.src = backup;
+  else if (image.dataset.photo) image.remove();
+}, true);
 menuElement.addEventListener("click", function (event) {
+  const tile = event.target.closest("[data-open]");
+  if (tile) {
+    selectedCategory = tile.dataset.open;
+    searchInput.value = "";
+    renderCategories();
+    renderMenu();
+    categoriesElement.scrollIntoView();
+    return;
+  }
   const addButton = event.target.closest("[data-add]");
   const plusButton = event.target.closest("[data-menu-plus]");
   const minusButton = event.target.closest("[data-menu-minus]");
