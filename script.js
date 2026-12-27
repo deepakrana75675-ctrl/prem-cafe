@@ -1,5 +1,5 @@
 const WHATSAPP_NUMBER = "917295906290";
-const SHEET_CSV_URL = "";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/122zJaPhNSJ2gxkUo_fmIsaBidwayDUTfv1weLvK3a9s/gviz/tq?tqx=out:csv&headers=1";
 // Menu: one category per line, written as  Category:veg:Name~price~description|Name~price
 let foods = `
 Coolers:veg:Fresh Lime (Water/Soda)~69|Spicy Mango Mint~99|Blue Curacao~99|Watermelon Soda~99|Virgin Mojito~99|Blueberry Soda~99|Coffee (Hot)~49|Coffee (Cold)~99
