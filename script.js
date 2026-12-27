@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "917295906290";
+const WHATSAPP_NUMBER = "9196758 72536";
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/122zJaPhNSJ2gxkUo_fmIsaBidwayDUTfv1weLvK3a9s/gviz/tq?tqx=out:csv&headers=1";
 // Menu: one category per line, written as  Category:veg:Name~price~description|Name~price
 let foods = `
